@@ -48,8 +48,8 @@ A home screen has to list every app you can open so you can put them on your car
 
 > Rolidecks is a home screen (launcher app): it registers for the HOME intent and is offered in Settings > Default apps > Home app. Its core purpose is to show every launchable app installed on the device and let the user organise them onto cards and open them, which requires the full list of installed packages. The list is used only on the device to display and launch apps, is never stored off the device or transmitted (the app has no internet permission), and is not used for any other purpose.
 
-## Still needed before a Play upload
+## Graphics
 
-- **Icon**: the launcher icon is a vector drawable; Play needs a 512×512 PNG. Under the stagfoo-design rule (tk-48a4) it should be the app's pinned mascot rendered in 3D, but Rolidecks has no pinned mascot yet. Al: pin one (3D builder), or say which icon to use.
-- **Screenshots**: real ones (portrait, the Mind One's 1080×1240 is fine for Play: ratio under 2:1). Uncommitted README screenshots exist in the main checkout (24 Nov, not this ticket's).
-- **Feature graphic** (1024×500): from the Play listing builder once the icon/mascot is settled.
+- **Icon** (512): `icon-512.png`, the pinned 3D critter (seed 500104). Al sees it before production.
+- **Phone screenshots** (1080 x 1240): `screenshots/1-deck.png`, `2-flip.png`, `3-edit-deck.png`. The real app on an Android 15 emulator.
+- **Feature graphic** (1024 x 500): `feature-graphic.png`.

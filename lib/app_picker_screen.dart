@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'card_deck.dart';
+import 'mascot.dart';
 import 'models.dart';
 import 'theme.dart';
 
@@ -158,13 +159,7 @@ class _AppPickerScreenState extends State<AppPickerScreen> {
             ),
             Expanded(
               child: matches.isEmpty
-                  ? const Padding(
-                      padding: EdgeInsets.all(20),
-                      child: Text(
-                        'Nothing matches',
-                        style: TextStyle(color: DeckColors.textDim),
-                      ),
-                    )
+                  ? const CritterState(mood: 'empty', title: 'Nothing matches')
                   : ListView.builder(
                       padding: EdgeInsets.zero,
                       keyboardDismissBehavior:

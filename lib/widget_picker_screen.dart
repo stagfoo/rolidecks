@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'app_icon.dart';
 import 'card_deck.dart';
 import 'launcher_bridge.dart';
+import 'mascot.dart';
 import 'stack_layout.dart';
 import 'models.dart';
 import 'theme.dart';
@@ -144,15 +145,19 @@ class _WidgetPickerScreenState extends State<WidgetPickerScreen> {
       return _note('Could not read the widget list: $_error');
     }
     if (_providers == null) {
-      return const Center(
-        child: CircularProgressIndicator(color: Color(0xFFFF4F00)),
-      );
+      return const CritterLoading();
     }
     if (_providers!.isEmpty) {
-      return _note('No app widgets are installed on this phone.');
+      return const CritterState(
+        mood: 'empty',
+        title: 'No widgets yet',
+        line: 'None of the apps on this phone come with one.',
+      );
     }
     final matches = _matches;
-    if (matches.isEmpty) return _note('Nothing matches “$_query”.');
+    if (matches.isEmpty) {
+      return CritterState(mood: 'empty', title: 'Nothing matches “$_query”');
+    }
 
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),

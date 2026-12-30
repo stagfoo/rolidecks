@@ -392,6 +392,10 @@ class MainActivity : FlutterActivity() {
                 requestUninstall(call.argument<String>("packageName") ?: "")
                 result.success(null)
             }
+            "openUrl" -> {
+                openUrl(call.argument<String>("url") ?: "")
+                result.success(null)
+            }
             "openSettings" -> {
                 startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 result.success(null)
@@ -1017,6 +1021,19 @@ class MainActivity : FlutterActivity() {
             true
         } catch (e: SecurityException) {
             false
+        }
+    }
+
+    /** Our own pages, in the phone's browser. https only. */
+    private fun openUrl(url: String) {
+        if (!url.startsWith("https://")) return
+        try {
+            startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        } catch (e: android.content.ActivityNotFoundException) {
+            // No browser on the phone, so nothing to open it with.
         }
     }
 

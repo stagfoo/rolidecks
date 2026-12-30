@@ -4,6 +4,7 @@ import 'app_menu_sheet.dart';
 import 'app_tile.dart';
 import 'card_deck.dart';
 import 'launcher_bridge.dart';
+import 'mascot.dart';
 import 'models.dart';
 import 'theme.dart';
 
@@ -234,62 +235,44 @@ class _FolderScreenState extends State<FolderScreen> {
   }
 
   Widget _empty(DeckCard card) {
+    if (_query.trim().isNotEmpty) {
+      return const CritterState(mood: 'empty', title: 'Nothing matches');
+    }
     if (card.isAllApps && _tab == _Tab.shortcuts) {
-      if (_query.trim().isNotEmpty) {
-        return Center(
-          child: Text('Nothing matches',
-              style: deckText(size: 13, color: DeckColors.textDim)),
-        );
-      }
       // An empty tab means one of two very different things, and only one of
       // them is worth doing anything about — so it says which.
-      final notHome = _isHomeApp == false;
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                notHome
-                    ? 'Rolidecks is not the home app, so Android will not send '
-                        'it shortcuts at all.'
-                    : 'No shortcuts yet.\n\nUse "add to home screen" in any app '
-                        'and it will appear here.',
-                textAlign: TextAlign.center,
-                style: deckText(size: 13, color: DeckColors.textDim),
+      if (_isHomeApp == false) {
+        return CritterState(
+          mood: 'empty',
+          title: 'Not your home app yet',
+          line: 'Android only sends shortcuts to the home app.',
+          action: FilledButton(
+            onPressed: LauncherBridge.instance.openHomeSettings,
+            style: FilledButton.styleFrom(
+              backgroundColor: colorOf(card.colorKey),
+              foregroundColor: onCardForKey(card.colorKey),
+            ),
+            child: Text(
+              'Set as home app',
+              style: deckText(
+                size: 13,
+                weight: 600,
+                color: onCardForKey(card.colorKey),
               ),
-              if (notHome) ...[
-                const SizedBox(height: 14),
-                FilledButton(
-                  onPressed: LauncherBridge.instance.openHomeSettings,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: colorOf(card.colorKey),
-                    foregroundColor: onCardForKey(card.colorKey),
-                  ),
-                  child: Text('Set as home app',
-                      style: deckText(
-                          size: 13,
-                          weight: 600,
-                          color: onCardForKey(card.colorKey))),
-                ),
-              ],
-            ],
+            ),
           ),
-        ),
+        );
+      }
+      return const CritterState(
+        mood: 'empty',
+        title: 'No shortcuts yet',
+        line: 'Use "add to home screen" in any app and it will appear here.',
       );
     }
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Text(
-          card.isAllApps
-              ? 'Nothing matches'
-              : 'Nothing filed here yet.\nOpen all apps and hold an app to file it.',
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: DeckColors.textDim, fontSize: 13),
-        ),
-      ),
+    return CritterState(
+      mood: 'empty',
+      title: card.isAllApps ? 'Nothing here' : 'Nothing filed here yet',
+      line: card.isAllApps ? null : 'Open all apps and hold an app to file it.',
     );
   }
 

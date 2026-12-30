@@ -1,37 +1,214 @@
 <!doctype html>
-<html lang="en" data-mood="night">
+<!--
+  Rolidecks' launch page, stagfoo.com/rolidecks (tk-555b). A copy of the Stagfoo launch page template
+  (stagfoo-design web/launch.html, by way of manabee's copy). Keep the structure and class names: the
+  Play listing builder reads them. Served from this folder (docs/site/) by the stagfoo-shop subsites build.
+  Screenshots are the real app on an Android 15 emulator at the Mind One's 1080 x 1240.
+--><html lang="en" data-mood="night">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rolidecks: a card-stack home screen for small phones</title>
 <meta name="description" content="Rolidecks is an Android home screen made for the iKKO Mind One: a rolodex of coloured cards, each holding a row of apps. No ads, no account, no internet permission.">
+<meta property="og:title" content="Rolidecks: a card-stack home screen for small phones">
+<meta property="og:description" content="A rolodex of coloured cards, each holding a row of apps. Free, no ads, no account, no internet permission.">
 <link rel="canonical" href="https://stagfoo.com/rolidecks/">
-<!-- stagfoo.css vendored from stagfoo-design (by way of manabee docs/site). A full launch page
-     (stagfoo-design web/launch.html, with the 3D mascot) waits on a pinned mascot for Rolidecks. -->
+<link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..800&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..800&family=Space+Mono:wght@400;700&display=swap">
+<!-- stagfoo.css and critter/ vendored from stagfoo-design 2f4798c -->
 <link rel="stylesheet" href="stagfoo.css">
-<link rel="stylesheet" href="site.css">
+<style>
+  /* Layout only: colours, type and surfaces come from stagfoo.css and the page's mood. */
+  * { box-sizing: border-box; }
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: var(--sf-accent); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+  section { padding: 56px 0; }
+  [data-mood="soft"] h1, [data-mood="soft"] h2 { font-family: "Lora", Georgia, serif; }
+
+  /* 1 header: the app's icon and name, and Contact */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+  .brand { display: flex; align-items: center; gap: 12px; color: var(--sf-ink); text-decoration: none; font: 800 22px/1 var(--sf-font-display); }
+  .brand img { width: 40px; height: 40px; border-radius: 12px; }
+
+  /* 2 hero: eyebrow, headline, lede, chips, the Play link; the critter and a phone screenshot */
+  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; padding-top: 24px; }
+  .hero h1 { font: 800 clamp(38px, 6vw, 60px)/1.05 var(--sf-font-display); letter-spacing: -0.02em; margin: 12px 0 16px; }
+  .hero h1 em { font-style: normal; color: var(--sf-accent); }
+  .lede { font-size: 19px; color: var(--sf-ink-soft); max-width: 30em; margin: 0 0 20px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 28px; padding: 0; list-style: none; }
+  .chip { font: 700 12px/1 var(--sf-font-mono); letter-spacing: .06em; text-transform: uppercase;
+          padding: 9px 14px; border-radius: var(--sf-radius-pill); border: 1.5px solid var(--sf-line); background: var(--sf-surface); }
+  .chip b { color: var(--sf-accent); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .note { margin-top: 14px; font-size: 14px; color: var(--sf-ink-soft); }
+  .stage { position: relative; aspect-ratio: 1; }
+  .stage .art { position: absolute; inset: 0 12% 8% 0; border-radius: 32px; overflow: hidden; display: grid; place-items: center start;
+                padding-left: 8%; border: 2px solid var(--sf-rim); box-shadow: 0 20px 60px var(--sf-shadow);
+                background: radial-gradient(120% 90% at 30% 85%, color-mix(in srgb, var(--sf-accent) 16%, transparent), transparent 60%), var(--sf-surface); }
+  .phone { position: absolute; right: 0; bottom: 0; width: 46%; border-radius: 24px; padding: 6px;
+           background: #000; border: 2px solid #2E2E42; box-shadow: 0 24px 60px rgba(0,0,0,.6), 0 0 40px var(--sf-glow); }
+  .phone img { border-radius: 18px; aspect-ratio: 1080 / 1240; object-fit: cover; width: 100%; background: var(--sf-surface); }
+
+  .eyebrow { font: 700 12px/1.35 var(--sf-font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--sf-ink-soft); }
+  h2 { font: 800 clamp(28px, 4vw, 40px)/1.15 var(--sf-font-display); letter-spacing: -0.02em; margin: 8px 0 28px; }
+
+  /* 3 how it works: three numbered steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: step; }
+  .step { padding: 24px; }
+  .step::before { counter-increment: step; content: "0" counter(step); display: block; margin-bottom: 14px;
+                  font: 700 13px/1 var(--sf-font-mono); color: var(--sf-ink); border: 1.5px solid var(--sf-line);
+                  width: max-content; padding: 6px 10px; border-radius: var(--sf-radius-pill); }
+  .step h3, .feature h3 { font: 700 20px/1.3 var(--sf-font-display); margin: 0 0 6px; }
+  .step p, .feature p { margin: 0; color: var(--sf-ink-soft); }
+
+  /* 4 features: six cards, each with a neon dot icon */
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .feature { padding: 22px; }
+  .feature .dot { width: 36px; height: 36px; border-radius: 12px; margin-bottom: 14px; display: grid; place-items: center;
+                  background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); }
+  .feature svg { width: 20px; height: 20px; }
+
+  /* 5 screenshots: a row that scrolls sideways on small screens (no h2: it isn't a copy section) */
+  .shots { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+  .shots figure { margin: 0; flex: 0 0 min(320px, 76vw); scroll-snap-align: start; }
+  .shots img { border-radius: 22px; border: 2px solid var(--sf-rim); aspect-ratio: 1080 / 1240; object-fit: cover; width: 100%; background: var(--sf-surface); }
+  .shots figcaption { margin-top: 8px; font-size: 14px; color: var(--sf-ink-soft); }
+
+  /* 6 private by design: the critter at rest, the promise in three lines, the privacy policy */
+  .private { display: grid; grid-template-columns: 1fr 1.1fr; overflow: hidden; padding: 0; }
+  .private .pic { min-height: 340px; display: grid; place-items: end center; padding-bottom: 8%;
+                  background: radial-gradient(90% 70% at 50% 90%, color-mix(in srgb, var(--sf-accent) 14%, transparent), transparent 70%), var(--sf-surface); }
+  .private .copy { padding: 40px; align-self: center; }
+  .private h2 { margin-bottom: 14px; }
+  .private ul { margin: 0 0 18px; padding-left: 20px; color: var(--sf-ink-soft); }
+  .private li { margin: 6px 0; }
+
+  /* 7 footer: "<App>, by Stagfoo.", Privacy and Contact. The build adds "More from Stagfoo" above it. */
+  footer { padding: 40px 0 56px; color: var(--sf-ink-soft); font-size: 14px; display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; }
+  footer nav { display: flex; gap: 20px; }
+
+  @media (max-width: 820px) {
+    .hero, .private { grid-template-columns: 1fr; }
+    .steps, .features { grid-template-columns: 1fr; }
+    .stage { max-width: 460px; width: 100%; margin: 8px auto 0; }
+    .private .pic { min-height: 260px; }
+    .private .copy { padding: 28px 22px; }
+    section { padding: 40px 0; }
+  }
+  @media (min-width: 821px) and (max-width: 1000px) { .features { grid-template-columns: repeat(2, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
 </head>
 <body class="sf-page">
-<header class="top"><a class="brand" href="./">Rolidecks</a></header>
-<main class="doc">
-  <h1>A rolodex, not a grid.</h1>
-  <p>Rolidecks is a home screen for Android, made for the iKKO Mind One, a card-sized phone. Each card is a coloured folder holding a sideways row of apps, and the cards overlap like a rolodex: flip through them instead of hunting through a grid.</p>
-  <ul>
-    <li>No ads, no account, no analytics</li>
-    <li>No internet permission: it can't send anything anywhere</li>
-    <li>Works on other Android phones too (Android 8 and later)</li>
-  </ul>
-  <p><a class="sf-pill sf-pill--accent" href="https://github.com/stagfoo/rolidecks/releases/latest">Get the APK</a></p>
-  <p class="meta">Free. Not on Google Play yet.</p>
-</main>
-<footer>
-  <a href="privacy">Privacy</a>
-  <a href="feedback">Feedback</a>
-  <a href="https://stagfoo.com/manifesto/">Manifesto</a>
-  <a href="https://github.com/stagfoo/rolidecks">Source</a>
-  <span>Made by <a href="https://stagfoo.com/">Stagfoo</a></span>
-</footer>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><img src="icon.png" alt="">Rolidecks</a>
+    <a class="sf-pill" href="feedback">Contact</a>
+  </header>
+
+  <section class="hero" aria-labelledby="title">
+    <div>
+      <span class="eyebrow">A home screen for small Android phones</span>
+      <h1 id="title">A rolodex, <em>not a grid.</em></h1>
+      <p class="lede">Your apps live on a deck of coloured cards that overlap like a rolodex. Flip to a card, and its apps sit in a row you scroll sideways.</p>
+      <ul class="chips" aria-label="Highlights">
+        <li class="chip"><b>●</b> Free</li>
+        <li class="chip"><b>●</b> No ads</li>
+        <li class="chip"><b>●</b> No account</li>
+        <li class="chip"><b>●</b> No internet permission</li>
+      </ul>
+      <div class="actions"><a class="sf-pill sf-pill--accent" href="https://github.com/stagfoo/rolidecks/releases/latest">Get the APK</a></div>
+      <p class="note">Not on Google Play yet. Android 8 and later. The APK on GitHub updates through <a href="https://obtainium.imranr.dev/">Obtainium</a>.</p>
+    </div>
+    <div class="stage">
+      <div class="art">
+        <sf-critter3d name="rolidecks" size="200" mood="happy"></sf-critter3d>
+      </div>
+      <div class="phone"><img src="shots/1-deck.webp" alt="The Rolidecks home screen: a pink card called daily in front, with five more cards behind it" width="1080" height="1240"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="how">
+    <span class="eyebrow">How it works</span>
+    <h2 id="how">Fill it, order it, flip it</h2>
+    <div class="steps">
+      <div class="sf-card step"><h3>Fill a card</h3><p>Hold a card, or tap +, and pick the apps that belong on it.</p></div>
+      <div class="sf-card step"><h3>Put it in order</h3><p>Drag the cards you use most to the front. The rest wait behind, with their names showing.</p></div>
+      <div class="sf-card step"><h3>Flip</h3><p>Swipe the deck or pull the knob. The card you stop on opens up, and its apps are one tap away.</p></div>
+    </div>
+  </section>
+
+  <section aria-label="Screenshots">
+    <div class="shots">
+      <figure><img src="shots/1-deck.webp" alt="The deck with the daily card in front" width="1080" height="1240" loading="lazy"><figcaption>The front card is the one you use most</figcaption></figure>
+      <figure><img src="shots/2-flip.webp" alt="The deck flipped to the talk card" width="1080" height="1240" loading="lazy"><figcaption>Flip to any other</figcaption></figure>
+      <figure><img src="shots/3-edit-deck.webp" alt="The Edit deck screen, with cards and their apps" width="1080" height="1240" loading="lazy"><figcaption>Edit the whole deck in one place</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="features">
+    <span class="eyebrow">What's inside</span>
+    <h2 id="features">Small screen, big cards.</h2>
+    <div class="features">
+      <div class="sf-card feature" style="--c: var(--sf-pink)">
+        <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M6 6h12M8 3h8"/></svg></div>
+        <h3>Cards, not a grid</h3><p>Each card is a coloured folder with its apps in one row. Name it, colour it, give it an icon.</p>
+      </div>
+      <div class="sf-card feature" style="--c: var(--sf-cyan)">
+        <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg></div>
+        <h3>A knob to flip with</h3><p>The grip down the right edge moves through the deck, with a small tick as each card comes forward.</p>
+      </div>
+      <div class="sf-card feature" style="--c: var(--sf-lime)">
+        <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg></div>
+        <h3>Widgets on a card</h3><p>Give a card to a widget from another app, and it sits in the deck with the rest.</p>
+      </div>
+      <div class="sf-card feature" style="--c: var(--sf-yellow)">
+        <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14 20 4M14 4h6v6M20 14v6H4V4h6"/></svg></div>
+        <h3>Shortcuts land here too</h3><p>When Rolidecks is your home app, "add to home screen" in other apps puts the shortcut on your deck.</p>
+      </div>
+      <div class="sf-card feature" style="--c: var(--sf-purple)">
+        <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
+        <h3>Made for small phones</h3><p>Drawn for the iKKO Mind One and its nearly square screen. It works on other Android phones too.</p>
+      </div>
+      <div class="sf-card feature" style="--c: var(--sf-green)">
+        <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
+        <h3>All apps, always last</h3><p>Every app on the phone waits at the back of the deck, with a search box.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="private">
+    <div class="sf-glass private">
+      <div class="pic"><sf-critter3d name="rolidecks" size="180" mood="idle"></sf-critter3d></div>
+      <div class="copy">
+        <span class="eyebrow">Private by design</span>
+        <h2 id="private">Your home screen stays home.</h2>
+        <ul>
+          <li>No internet permission, so it can't send anything anywhere.</li>
+          <li>No ads, no account, no analytics.</li>
+          <li>It asks to see your apps because a home screen has to list them. The list never leaves the phone.</li>
+        </ul>
+        <a href="privacy">Read the privacy policy</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Rolidecks, by Stagfoo.</span>
+    <nav>
+      <a href="privacy">Privacy</a>
+      <a href="feedback">Feedback</a>
+      <a href="https://stagfoo.com/manifesto/">Manifesto</a>
+      <a href="https://github.com/stagfoo/rolidecks">Source</a>
+    </nav>
+  </footer>
+</div>
+<script type="module">
+  // Rolidecks' critter, live in 3D: its pinned mascot (seed 500104) from stagfoo-design.
+  import "./critter/critter3d.js";
+</script>
 </body>
 </html>
