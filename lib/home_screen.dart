@@ -68,7 +68,10 @@ class _HomeScreenState extends State<HomeScreen>
     WidgetsBinding.instance.addObserver(this);
     _load();
     _packageSub =
-        LauncherBridge.instance.packageChanges.listen((_) => _refreshApps());
+        LauncherBridge.instance.packageChanges.listen((packageName) {
+      _refreshApps();
+      LauncherBridge.instance.refreshIcon(packageName);
+    });
     LauncherBridge.instance.onPlatformCalls(
       onHomePressed: () {
         if (!mounted) return;

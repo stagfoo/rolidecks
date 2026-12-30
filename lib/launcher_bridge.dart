@@ -167,9 +167,9 @@ class LauncherBridge {
       'appIcon',
       {'packageName': packageName, 'size': size},
     ).then((bytes) {
-      _iconCache[packageName] = bytes;
       _iconRequests.remove(packageName);
-      return bytes;
+      // Not an overwrite: a refresh may have stored a newer icon meanwhile.
+      return _iconCache.putIfAbsent(packageName, () => bytes);
     }, onError: (Object error) {
       _iconRequests.remove(packageName);
       return null;
@@ -177,6 +177,37 @@ class LauncherBridge {
 
     _iconRequests[packageName] = request;
     return request;
+  }
+
+  /// Moves on when an icon already on screen was replaced, so it is redrawn.
+  final ValueNotifier<int> iconRevision = ValueNotifier(0);
+  final Map<String, Object> _iconRefreshes = {};
+
+  /// Reads an updated app's icon again.
+  ///
+  /// The launcher runs for days, so without this an app kept the icon it had
+  /// when the launcher started. The old icon stays until the new one is here:
+  /// one update sends several events, and mid-update there may be no icon.
+  Future<void> refreshIcon(String packageName) async {
+    if (!_iconCache.containsKey(packageName) &&
+        !_iconRequests.containsKey(packageName)) {
+      return;
+    }
+    final turn = _iconRefreshes[packageName] = Object();
+    Uint8List? bytes;
+    try {
+      bytes = await _channel.invokeMethod<Uint8List>(
+        'appIcon',
+        {'packageName': packageName, 'size': 144},
+      );
+    } catch (_) {
+      // Removed, or between versions. The next event asks again.
+    }
+    if (!identical(_iconRefreshes[packageName], turn)) return;
+    _iconRefreshes.remove(packageName);
+    if (bytes == null) return;
+    _iconCache[packageName] = bytes;
+    iconRevision.value++;
   }
 
   void forgetIcon(String packageName) {

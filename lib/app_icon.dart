@@ -39,12 +39,15 @@ class AppIconImage extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: LauncherBridge.instance.hasIconFor(app)
-          ? _paint(context, LauncherBridge.instance.cachedIconFor(app))
-          : FutureBuilder<Uint8List?>(
-              future: LauncherBridge.instance.iconFor(app),
-              builder: (context, snapshot) => _paint(context, snapshot.data),
-            ),
+      child: ValueListenableBuilder<int>(
+        valueListenable: LauncherBridge.instance.iconRevision,
+        builder: (context, _, _) => LauncherBridge.instance.hasIconFor(app)
+            ? _paint(context, LauncherBridge.instance.cachedIconFor(app))
+            : FutureBuilder<Uint8List?>(
+                future: LauncherBridge.instance.iconFor(app),
+                builder: (context, snapshot) => _paint(context, snapshot.data),
+              ),
+      ),
     );
   }
 
