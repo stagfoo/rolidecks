@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'about_links.dart';
 import 'app_icon.dart';
 import 'app_picker_screen.dart';
 import 'card_deck.dart';
@@ -64,7 +65,9 @@ class _EditDeckScreenState extends State<EditDeckScreen> {
                 // twice.
                 onReorderItem: (oldIndex, newIndex) =>
                     _update(_deck.reorder(oldIndex, newIndex)),
-                footer: _allAppsRow(),
+                footer: Column(
+                  children: [_allAppsRow(), const AboutLinks()],
+                ),
                 itemBuilder: (context, index) {
                   if (index >= folders.length) {
                     return const SizedBox(key: ValueKey('tail'));

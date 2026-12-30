@@ -257,6 +257,11 @@ class LauncherBridge {
   Future<void> requestUninstall(String packageName) => _channel
       .invokeMethod<void>('requestUninstall', {'packageName': packageName});
 
+  /// Opens a web page in the phone's browser. The app itself has no internet
+  /// permission; the browser does the fetching.
+  Future<void> openUrl(String url) =>
+      _channel.invokeMethod<void>('openUrl', {'url': url});
+
   Future<void> openSettings() => _channel.invokeMethod<void>('openSettings');
 
   /// Opens the system picker for the default home app. There is no API to set

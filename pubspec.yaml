@@ -23,6 +23,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  assets:
+    # The critter's states, from tool/state_critters.mjs.
+    - assets/critter/
+
   fonts:
     # Lexend, bundled rather than fetched with google_fonts: a launcher must
     # draw its own labels without a network, and a first-run flash of a

@@ -13,6 +13,7 @@ import 'edit_deck_screen.dart';
 import 'folder_screen.dart';
 import 'card_editor_sheet.dart';
 import 'launcher_bridge.dart';
+import 'mascot.dart';
 import 'saved_shortcuts.dart';
 import 'models.dart';
 import 'side_rail.dart';
@@ -333,9 +334,7 @@ class _HomeScreenState extends State<HomeScreen>
         backgroundColor: DeckColors.wallpaperScrim,
         body: SafeArea(
           child: _loading
-              ? const Center(
-                  child: CircularProgressIndicator(color: Color(0xFFFF4F00)),
-                )
+              ? const CritterLoading()
               : Column(
                   children: [
                     // Nothing above the deck: the front card starts at the top
