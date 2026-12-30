@@ -24,7 +24,8 @@ fi' EXIT
 
 cd "$(dirname "$0")/.."
 
-app_name=$(basename "$(pwd)")
+# From the pubspec, not the folder: a release cut from another checkout was named after it.
+app_name=$(sed -n 's/^name: *//p' pubspec.yaml | head -1)
 
 current=$(grep '^version:' pubspec.yaml | head -1 | awk '{print $2}')
 current_version=${current%%+*}
