@@ -137,6 +137,54 @@ void main() {
     });
   });
 
+  group('an updated app', () {
+    test('swaps its icon, keeping the old one until the new one is here',
+        () async {
+      final bridge = LauncherBridge.instance;
+      final first = bridge.appIcon('com.a');
+      pending.single.complete(Uint8List.fromList([1]));
+      await first;
+
+      final before = bridge.iconRevision.value;
+      final refresh = bridge.refreshIcon('com.a');
+      expect(bridge.cachedIcon('com.a'), [1]);
+      pending.last.complete(Uint8List.fromList([2]));
+      await refresh;
+      expect(bridge.cachedIcon('com.a'), [2]);
+      expect(bridge.iconRevision.value, before + 1);
+    });
+
+    test('keeps its icon when there is none mid-update', () async {
+      final bridge = LauncherBridge.instance;
+      final first = bridge.appIcon('com.a');
+      pending.single.complete(Uint8List.fromList([1]));
+      await first;
+      final refresh = bridge.refreshIcon('com.a');
+      pending.last.complete(null);
+      await refresh;
+      expect(bridge.cachedIcon('com.a'), [1]);
+    });
+
+    test('is not overwritten by an older fetch or refresh', () async {
+      final bridge = LauncherBridge.instance;
+      final old = bridge.appIcon('com.a');
+      final early = bridge.refreshIcon('com.a');
+      final late = bridge.refreshIcon('com.a');
+      pending[2].complete(Uint8List.fromList([3]));
+      await late;
+      pending[1].complete(Uint8List.fromList([2]));
+      await early;
+      pending[0].complete(Uint8List.fromList([1]));
+      await old;
+      expect(bridge.cachedIcon('com.a'), [3]);
+    });
+
+    test('is not fetched if its icon was never shown', () async {
+      await LauncherBridge.instance.refreshIcon('com.b');
+      expect(requested, isEmpty);
+    });
+  });
+
   test('a failed fetch does not wedge the package forever', () async {
     // Without clearing the in-flight entry on error, one failure would make
     // that icon permanently unfetchable for the life of the process.
